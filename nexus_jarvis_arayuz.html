@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#02060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>NEXUS · Yağız'ın Jarvis'i</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  :root{--accent:#38e8ff;--bg:#02060a;--deep:#07222b;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    background:radial-gradient(circle at 50% 28%, var(--deep) 0%, var(--bg) 65%);
+    font-family:'Segoe UI',system-ui,sans-serif;color:#cfeeff;
+    display:flex;align-items:center;justify-content:center;transition:background .4s;
+  }
+  .phone{width:100%;max-width:430px;height:100vh;max-height:940px;position:relative;
+    padding:calc(20px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;overflow:hidden;}
+  .phone::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(color-mix(in srgb,var(--accent) 5%,transparent) 1px,transparent 1px),
+      linear-gradient(90deg,color-mix(in srgb,var(--accent) 5%,transparent) 1px,transparent 1px);
+    background-size:34px 34px;
+    mask-image:radial-gradient(circle at 50% 42%,#000 38%,transparent 80%);}
+  header{display:flex;justify-content:space-between;align-items:center;z-index:2;}
+  .brand{font-size:13px;letter-spacing:4px;color:var(--accent);font-weight:600;}
+  .brand small{display:block;letter-spacing:2px;font-size:8px;color:color-mix(in srgb,var(--accent) 55%,#4f8b96);margin-top:2px;}
+  .status{display:flex;gap:14px;font-size:10px;letter-spacing:1px;align-items:center;
+    color:color-mix(in srgb,var(--accent) 55%,#4f8b96);}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);
+    display:inline-block;margin-right:5px;animation:pulse 2s infinite;}
+  @keyframes pulse{50%{opacity:.3;}}
+  .gear{font-size:16px;color:var(--accent);cursor:pointer;}
+
+  .core-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;position:relative;}
+  .core{position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center;}
+  .ring{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);}
+  .ring.r1{width:100%;height:100%;border-style:dashed;animation:spin 26s linear infinite;}
+  .ring.r2{width:80%;height:80%;border-color:color-mix(in srgb,var(--accent) 20%,transparent);animation:spin 18s linear infinite reverse;}
+  .ring.r3{width:62%;height:62%;border:2px solid color-mix(in srgb,var(--accent) 65%,transparent);
+    box-shadow:0 0 24px color-mix(in srgb,var(--accent) 40%,transparent) inset,0 0 24px color-mix(in srgb,var(--accent) 25%,transparent);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .arc{position:absolute;width:100%;height:100%;border-radius:50%;
+    background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--accent) 70%,transparent) 40deg,transparent 80deg);
+    mask:radial-gradient(circle,transparent 68%,#000 69%,#000 71%,transparent 72%);animation:spin 5s linear infinite;}
+  .glow{position:absolute;width:130px;height:130px;border-radius:50%;
+    background:radial-gradient(circle,color-mix(in srgb,var(--accent) 90%,transparent),transparent 70%);
+    filter:blur(7px);animation:breathe 3.4s ease-in-out infinite;}
+  @keyframes breathe{50%{transform:scale(1.12);opacity:.7;}}
+  .speaking .glow{animation:pulseFast .5s infinite;}
+  .speaking .arc{animation:spin 1.4s linear infinite;}
+  @keyframes pulseFast{50%{transform:scale(1.25);opacity:1;}}
+  .center-txt{text-align:center;z-index:3;padding:0 10px;}
+  .clock{font-size:42px;font-weight:200;letter-spacing:2px;color:#f0fcff;
+    text-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent);}
+  .date{font-size:10px;letter-spacing:3px;color:color-mix(in srgb,var(--accent) 55%,#4f8b96);margin-top:4px;}
+  .reply{margin-top:14px;font-size:12px;line-height:1.45;color:#bfe8f0;min-height:34px;
+    max-width:240px;margin-left:auto;margin-right:auto;}
+
+  .cmd{margin-top:14px;z-index:2;display:flex;align-items:center;gap:10px;
+    background:color-mix(in srgb,var(--accent) 6%,transparent);
+    border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+    border-radius:30px;padding:10px 16px;}
+  .cmd input{flex:1;background:none;border:none;outline:none;color:#dff8ff;font-size:13px;}
+  .cmd input::placeholder{color:color-mix(in srgb,var(--accent) 40%,#3d7480);}
+  .send{color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;}
+
+  .micbar{display:flex;justify-content:center;margin-top:14px;z-index:2;}
+  .mic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb,var(--accent) 12%,transparent);
+    border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);cursor:pointer;transition:.2s;}
+  .mic svg{width:26px;height:26px;fill:var(--accent);}
+  .mic.on{box-shadow:0 0 26px var(--accent);background:color-mix(in srgb,var(--accent) 28%,transparent);
+    animation:pulse 1s infinite;}
+
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;z-index:2;}
+  .tile{background:color-mix(in srgb,var(--accent) 5%,transparent);
+    border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);border-radius:14px;padding:10px;text-align:center;}
+  .tile .ic{font-size:17px;}
+  .tile .val{font-size:12px;color:#eefcff;margin-top:2px;font-weight:300;}
+  .tile .lbl{font-size:8px;letter-spacing:1px;color:color-mix(in srgb,var(--accent) 55%,#5c96a2);margin-top:4px;}
+
+  /* panel */
+  .panel{position:absolute;inset:0;z-index:30;padding:70px 24px 24px;background:rgba(2,6,10,.97);
+    backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .35s ease;display:flex;flex-direction:column;overflow-y:auto;}
+  .panel.open{transform:translateY(0);}
+  .panel h2{color:var(--accent);font-size:13px;letter-spacing:3px;margin-bottom:20px;}
+  .close{position:absolute;top:22px;right:22px;color:var(--accent);font-size:22px;cursor:pointer;}
+  .lblrow{font-size:10px;letter-spacing:2px;color:#6fa7b3;margin:18px 0 12px;}
+  .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .sw{aspect-ratio:1;border-radius:14px;cursor:pointer;border:2px solid transparent;transition:.2s;}
+  .sw.sel{border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.5);}
+  .custom{display:flex;align-items:center;gap:14px;}
+  .custom input[type=color]{width:46px;height:46px;border:none;border-radius:12px;background:none;cursor:pointer;}
+  .custom span{font-size:12px;color:#8fc0ca;}
+  .optrow{display:flex;gap:10px;flex-wrap:wrap;}
+  .opt{padding:9px 16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+    background:color-mix(in srgb,var(--accent) 6%,transparent);color:#bfe8f0;font-size:11px;cursor:pointer;}
+  .opt.sel{background:color-mix(in srgb,var(--accent) 25%,transparent);color:#fff;}
+</style>
+</head>
+<body>
+  <div class="phone" id="phone">
+    <header>
+      <div class="brand">N E X U S<small>YAĞIZ'IN JARVIS'İ</small></div>
+      <div class="status"><span><span class="dot"></span>ONLINE</span><span class="gear" id="openTheme">⚙</span></div>
+    </header>
+
+    <div class="core-wrap">
+      <div class="core">
+        <div class="ring r1"></div><div class="ring r2"></div>
+        <div class="arc"></div><div class="ring r3"></div><div class="glow"></div>
+        <div class="center-txt">
+          <div class="clock" id="clock">--:--</div>
+          <div class="date" id="date"></div>
+          <div class="reply" id="reply">Merhaba Yağız, hazırım.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmd">
+      <input type="text" id="txt" placeholder="Yaz ya da mikrofona bas...">
+      <span class="send" id="send">➤</span>
+    </div>
+
+    <div class="micbar">
+      <div class="mic" id="mic">
+        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-3.08A7 7 0 0019 11h-2z"/></svg>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="ic">🌡️</div><div class="val">-2°</div><div class="lbl">ERZİNCAN</div></div>
+      <div class="tile"><div class="ic">🔋</div><div class="val" id="bat">--</div><div class="lbl">BATARYA</div></div>
+      <div class="tile"><div class="ic">🕐</div><div class="val" id="hm">--:--</div><div class="lbl">SAAT</div></div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="close" id="closeTheme">✕</div>
+      <h2>AYARLAR</h2>
+      <div class="lblrow">ANA RENK</div>
+      <div class="swatches" id="swatches"></div>
+      <div class="lblrow">ÖZEL RENK</div>
+      <div class="custom"><input type="color" id="picker" value="#38e8ff"><span>İstediğin rengi seç</span></div>
+      <div class="lblrow">ARKA PLAN</div>
+      <div class="optrow" id="bgrow"></div>
+      <div class="lblrow">SES</div>
+      <div class="optrow"><div class="opt sel" id="voiceToggle">Sesli yanıt: AÇIK</div></div>
+    </div>
+  </div>
+
+<script>
+  const WAKE = "Yağız";
+  const months=["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUSTOS","EYLÜL","EKİM","KASIM","ARALIK"];
+  const days=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  const $=id=>document.getElementById(id);
+
+  function tick(){
+    const d=new Date();
+    const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    $('clock').textContent=hm; $('hm').textContent=hm;
+    $('date').textContent=d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  }
+  tick(); setInterval(tick,1000);
+
+  if(navigator.getBattery){
+    navigator.getBattery().then(b=>{
+      const upd=()=>$('bat').textContent=Math.round(b.level*100)+'%';
+      upd(); b.addEventListener('levelchange',upd);
+    });
+  }
+
+  /* ---- speech ---- */
+  let voiceOn=true, speaking=false;
+  function speak(text){
+    if(!voiceOn || !window.speechSynthesis){return;}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/[◈☰◎⚙➤]/g,''));
+    u.lang='tr-TR'; u.rate=1.02; u.pitch=0.92;
+    const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith('tr'));
+    if(v) u.voice=v;
+    u.onstart=()=>{speaking=true;$('phone').classList.add('speaking');};
+    u.onend=()=>{speaking=false;$('phone').classList.remove('speaking');};
+    speechSynthesis.speak(u);
+  }
+  function reply(text){ $('reply').textContent=text; speak(text); }
+  speechSynthesis && speechSynthesis.getVoices();
+
+  /* ---- brain ---- */
+  function think(q){
+    const t=q.toLowerCase().trim();
+    if(/merhaba|selam|günaydın|hey/.test(t)) return `Merhaba ${WAKE}. Seni dinliyorum, ne yapmamı istersin?`;
+    if(/saat|kaç/.test(t) && /saat/.test(t)) return `Şu an saat ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}.`;
+    if(/tarih|gün|hangi gün/.test(t)){
+      const d=new Date();
+      return `Bugün ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${days[d.getDay()]}.`;
+    }
+    if(/nasılsın|naber|keyif/.test(t)) return `Sistemlerim tam çalışıyor ${WAKE}. Sen nasılsın?`;
+    if(/adın|kimsin|sen kim/.test(t)) return `Ben Nexus, senin kişisel Jarvis'inim, ${WAKE}.`;
+    if(/teşekkür|sağol|eyvallah/.test(t)) return `Rica ederim ${WAKE}. Başka bir isteğin var mı?`;
+    if(/rengi|renk değiş|tema/.test(t)){ openPanel(); return 'Ayar panelini açtım, rengi seçebilirsin.'; }
+    if(/ışık|aydınlat/.test(t)) return 'Aydınlatma komutu algılandı. (Akıllı ev bağlantısı eklenebilir.)';
+    if(/hava/.test(t)) return 'Erzincan için canlı hava durumu bağlantısı henüz ekli değil, ama kutucuktan takip edebilirsin.';
+    if(/sağol|kapat|görüşürüz/.test(t)) return `Görüşürüz ${WAKE}. Beni çağırman yeterli.`;
+    if(/yardım|ne yapabil/.test(t)) return 'Saat, tarih sorabilir, renk değiştirebilir, sohbet edebilirsin. Mikrofonla sesli de konuşabilirsin.';
+    return `${WAKE}, bunu tam anlayamadım. Saat, tarih sorabilir ya da renk değiştirebilirsin.`;
+  }
+
+  function handle(q){
+    if(!q.trim()) return;
+    $('reply').textContent='...';
+    setTimeout(()=>reply(think(q)),300);
+  }
+
+  $('send').onclick=()=>{ handle($('txt').value); $('txt').value=''; };
+  $('txt').addEventListener('keydown',e=>{ if(e.key==='Enter'){ handle($('txt').value); $('txt').value=''; }});
+
+  /* ---- voice recognition ---- */
+  const mic=$('mic');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec=null, listening=false;
+  if(SR){
+    rec=new SR(); rec.lang='tr-TR'; rec.interimResults=false; rec.maxAlternatives=1;
+    rec.onresult=e=>{
+      const q=e.results[0][0].transcript;
+      handle(q);
+    };
+    rec.onend=()=>{ listening=false; mic.classList.remove('on'); };
+    rec.onerror=()=>{ listening=false; mic.classList.remove('on'); };
+  }
+  mic.onclick=()=>{
+    if(!rec){ reply('Bu tarayıcı sesli komutu desteklemiyor, yazabilirsin.'); return; }
+    if(listening){ rec.stop(); return; }
+    try{ speechSynthesis && speechSynthesis.cancel(); rec.start(); listening=true; mic.classList.add('on'); }
+    catch(e){}
+  };
+
+  /* ---- themes ---- */
+  const themes=[
+    ['#38e8ff','#02060a','#07222b'],['#ff3b3b','#0a0202','#2b0707'],
+    ['#ffc63b','#0a0800','#2b2105'],['#7cff5a','#020a03','#072b0e'],
+    ['#b86bff','#07020a','#1e072b'],['#ff6bd6','#0a0207','#2b0719'],
+    ['#5a9bff','#02060a','#071a2b'],['#ffffff','#050505','#1a1a1a']
+  ];
+  const sw=$('swatches');
+  themes.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='sw'+(i===0?' sel':'');
+    d.style.background=`radial-gradient(circle at 35% 30%, ${t[0]}, ${t[2]})`;
+    d.onclick=()=>{ apply(t[0],t[1],t[2]); document.querySelectorAll('.sw').forEach(s=>s.classList.remove('sel')); d.classList.add('sel'); $('picker').value=t[0]; };
+    sw.appendChild(d);
+  });
+  function apply(c,bg,deep){
+    document.documentElement.style.setProperty('--accent',c);
+    document.documentElement.style.setProperty('--bg',bg);
+    document.documentElement.style.setProperty('--deep',deep);
+    localStorage.setItem('nx_theme',JSON.stringify([c,bg,deep]));
+  }
+  $('picker').addEventListener('input',e=>{
+    const c=e.target.value;
+    const n=parseInt(c.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    const deep='#'+[r,g,b].map(x=>Math.round(x*0.15).toString(16).padStart(2,'0')).join('');
+    apply(c,'#02060a',deep); document.querySelectorAll('.sw').forEach(s=>s.classList.remove('sel'));
+  });
+
+  const bgs=[['KOYU','#02060a','#02060a'],['DERİN','#000000','#000000'],['HAFİF','#0b1216','#132b33']];
+  const bgrow=$('bgrow');
+  bgs.forEach((b,i)=>{
+    const e=document.createElement('div'); e.className='opt'+(i===0?' sel':''); e.textContent=b[0];
+    e.onclick=()=>{
+      document.documentElement.style.setProperty('--bg',b[1]);
+      document.documentElement.style.setProperty('--deep',b[2]);
+      document.querySelectorAll('#bgrow .opt').forEach(x=>x.classList.remove('sel')); e.classList.add('sel');
+    };
+    bgrow.appendChild(e);
+  });
+
+  $('voiceToggle').onclick=function(){
+    voiceOn=!voiceOn;
+    this.textContent='Sesli yanıt: '+(voiceOn?'AÇIK':'KAPALI');
+    this.classList.toggle('sel',voiceOn);
+  };
+
+  const panel=$('panel');
+  function openPanel(){ panel.classList.add('open'); }
+  $('openTheme').onclick=openPanel;
+  $('closeTheme').onclick=()=>panel.classList.remove('open');
+
+  const saved=localStorage.getItem('nx_theme');
+  if(saved){ const t=JSON.parse(saved); apply(t[0],t[1],t[2]); }
+
+  // greeting
+  const h=new Date().getHours();
+  const greet = h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
+  setTimeout(()=>{ $('reply').textContent=`${greet} ${WAKE}, hazırım.`; },600);
+</script>
+</body>
+</html>
